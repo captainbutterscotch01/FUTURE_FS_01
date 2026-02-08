@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Simple CRM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  padding: 20px;
+}
+h2 { color: #333; }
+input, select, textarea, button {
+  width: 100%;
+  padding: 8px;
+  margin: 5px 0;
+}
+button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+button:hover { background: #1d4ed8; }
+.card {
+  background: white;
+  padding: 15px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+.status {
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h2>📋 Simple CRM</h2>
+
+<h3>Add New Lead</h3>
+<input id="name" placeholder="Name">
+<input id="email" placeholder="Email">
+<input id="source" placeholder="Source (Website, LinkedIn, etc)">
+<button onclick="addLead()">Add Lead</button>
+
+<hr>
+
+<h3>Leads</h3>
+<div id="leads"></div>
+
+<script>
+let leads = JSON.parse(localStorage.getItem("leads")) || [];
+
+function save() {
+  localStorage.setItem("leads", JSON.stringify(leads));
+}
+
+function addLead() {
+  const lead = {
+    id: Date.now(),
+    name: name.value,
+    email: email.value,
+    source: source.value,
+    status: "new",
+    notes: ""
+  };
+  leads.push(lead);
+  save();
+  name.value = email.value = source.value = "";
+  render();
+}
+
+function updateLead(id, field, value) {
+  const lead = leads.find(l => l.id === id);
+  lead[field] = value;
+  save();
+}
+
+function deleteLead(id) {
+  leads = leads.filter(l => l.id !== id);
+  save();
+  render();
+}
+
+function render() {
+  leadsDiv.innerHTML = leads.map(l => `
+    <div class="card">
+      <b>${l.name}</b> (${l.email})<br>
+      Source: ${l.source}<br><br>
+
+      Status:
+      <select onchange="updateLead(${l.id}, 'status', this.value)">
+        <option ${l.status==='new'?'selected':''}>new</option>
+        <option ${l.status==='contacted'?'selected':''}>contacted</option>
+        <option ${l.status==='converted'?'selected':''}>converted</option>
+      </select>
+
+      <textarea placeholder="Notes"
+        oninput="updateLead(${l.id}, 'notes', this.value)">${l.notes}</textarea>
+
+      <button onclick="deleteLead(${l.id})">Delete</button>
+    </div>
+  `).join("");
+}
+
+render();
+</script>
+
+</body>
+</html>
